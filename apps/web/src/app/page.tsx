@@ -16,11 +16,11 @@ export default function HomePage() {
     addEventListener("scroll", onScroll, { passive: true });
     burger?.addEventListener("click", () => {
       const o = nav?.classList.toggle("open") ?? false;
-      burger.setAttribute("aria-expanded", String(o));
+      burger?.setAttribute("aria-expanded", String(o));
     });
     document.getElementById("links")?.addEventListener("click", () => {
       nav?.classList.remove("open");
-      burger.setAttribute("aria-expanded", "false");
+      burger?.setAttribute("aria-expanded", "false");
     });
     return () => removeEventListener("scroll", onScroll);
   }, []);
@@ -41,9 +41,9 @@ export default function HomePage() {
       return (((L + 6.289 * Math.sin(M) + 1.274 * Math.sin(2 * D - M) + 0.658 * Math.sin(2 * D) + 0.214 * Math.sin(2 * M) - 0.186 * Math.sin(S)) % 360) + 360) % 360;
     }
     function moonAt(date: Date) {
-      const ph = ((((date - new Date("2000-01-06T18:14:00Z")) / 864e5) % CYC) + CYC) % CYC;
-      const lon = moonLon(date);
-      const names = [[1.85, "Lua Nova"], [5.54, "Lua Crescente Côncava"], [9.23, "Quarto Crescente"], [12.91, "Lua Crescente Gibosa"], [16.61, "Lua Cheia"], [20.3, "Lua Minguante Gibosa"], [23.99, "Quarto Minguante"], [27.68, "Lua Minguante Côncava"]];
+      const ph = ((((date.getTime() - new Date("2000-01-06T18:14:00Z").getTime()) / 864e5) % CYC) + CYC) % CYC;
+      const lon = moonLon(date.getTime());
+      const names: [number, string][] = [[1.85, "Lua Nova"], [5.54, "Lua Crescente Côncava"], [9.23, "Quarto Crescente"], [12.91, "Lua Crescente Gibosa"], [16.61, "Lua Cheia"], [20.3, "Lua Minguante Gibosa"], [23.99, "Quarto Minguante"], [27.68, "Lua Minguante Côncava"]];
       const name = (names.find((n) => ph < n[0]) || [0, "Lua Nova"])[1];
       return { ph, name, ill: Math.round((1 - Math.cos(ph / CYC * 2 * Math.PI)) / 2 * 100), sign: SIGNS[Math.floor(lon / 30)] };
     }
@@ -57,7 +57,7 @@ export default function HomePage() {
     if (moonPathRef.current) moonPathRef.current.setAttribute("d", moonPath(m.ph));
     if (moonNameRef.current) moonNameRef.current.textContent = m.name;
     if (moonMetaRef.current) moonMetaRef.current.textContent = m.ill + "% iluminada · Lua em " + m.sign;
-    const T = [[0, "Lua Nova"], [CYC / 4, "Quarto Crescente"], [CYC / 2, "Lua Cheia"], [CYC * 0.75, "Quarto Minguante"]];
+    const T: [number, string][] = [[0, "Lua Nova"], [CYC / 4, "Quarto Crescente"], [CYC / 2, "Lua Cheia"], [CYC * 0.75, "Quarto Minguante"]];
     if (phasesRef.current) {
       phasesRef.current.innerHTML = T.map(([t, n]) => ({ n, d: ((t - m.ph) % CYC + CYC) % CYC }))
         .sort((a: any, b: any) => a.d - b.d)
