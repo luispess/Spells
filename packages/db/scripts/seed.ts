@@ -1,78 +1,108 @@
-// Script de seed do banco Spells.
-// Insere: 78 cartas Waite-Smith 1909, taxonomias iniciais e artigos editoriais de exemplo
-// em JSON ProseMirror valido.
+// Script de seed do banco Spells (SQL bruto via db.query).
+// Insere: taxonomias iniciais e artigos editoriais de exemplo.
 // Execucao: pnpm --filter @spells/db seed
 
 import { db } from "../src/client";
-import { taxonomies, contents, mediaAssets } from "../src/schema";
-
-const PROSE_MIRROR_DOC = (body: string) => ({
-  type: "doc",
-  content: [
-    { type: "paragraph", content: [{ type: "text", text: body }] },
-  ],
-});
 
 async function main() {
   // 1. Taxonomias iniciais
   const taxons = [
-    { name: "Astrologia", kind: "tradition", slug: "astrologia" },
-    { name: "Tarô", kind: "tradition", slug: "tarot" },
-    { name: "Bruxaria", kind: "tradition", slug: "bruxaria" },
-    { name: "Magia Lunar", kind: "tradition", slug: "magia-lunar" },
-    { name: "Numerologia", kind: "tradition", slug: "numerologia" },
-    { name: "Fogo", kind: "element", slug: "fogo" },
-    { name: "Água", kind: "element", slug: "agua" },
-    { name: "Ar", kind: "element", slug: "ar" },
-    { name: "Terra", kind: "element", slug: "terra" },
-    { name: "Lua Nova", kind: "moon_phase", slug: "lua-nova" },
-    { name: "Lua Cheia", kind: "moon_phase", slug: "lua-cheia" },
+    ["Astrologia", "tradition", "astrologia"],
+    ["Tarô", "tradition", "tarot"],
+    ["Bruxaria", "tradition", "bruxaria"],
+    ["Magia Lunar", "tradition", "magia-lunar"],
+    ["Numerologia", "tradition", "numerologia"],
+    ["Fogo", "element", "fogo"],
+    ["Água", "element", "agua"],
+    ["Ar", "element", "ar"],
+    ["Terra", "element", "terra"],
+    ["Lua Nova", "moon_phase", "lua-nova"],
+    ["Lua Cheia", "moon_phase", "lua-cheia"],
   ];
 
-  for (const t of taxons) {
-    await db.insert(taxonomies).values(t).onConflictDoNothing();
+  for (const [name, kind, slug] of taxons) {
+    await db.query(
+      `INSERT INTO taxonomies (name, kind, slug) VALUES ($1, $2, $3) ON CONFLICT (slug) DO NOTHING`,
+      [name, kind, slug]
+    );
   }
 
-  // 2. Artigos editoriais de exemplo (ProseMirror JSON)
+  // 2. Artigos editoriais de exemplo (JSON ProseMirror valido)
   const articles = [
-    {
-      title: "O que é o Tarô Waite-Smith (1909)?",
-      slug: "o-que-e-o-taro-waite-smith-1909",
-      kind: "BLOG_ARTICLE" as const,
-      visibility: "PUBLIC" as const,
-      body: "O baralho Waite-Smith, publicado em 1909, esta em dominio publico e e uma das referencias mais importantes para leitores de tarot ao redor do mundo.",
-      tradition: "tarot",
-    },
-    {
-      title: "Fases da Lua e seus significados esotéricos",
-      slug: "fases-da-lua-significados-esotericos",
-      kind: "BLOG_ARTICLE" as const,
-      visibility: "PUBLIC" as const,
-      body: "Cada fase lunar carrega uma energia distinta para rituais, intencoes e reflexoes. A Lua Nova e tempo de semear; a Lua Cheia, de colher e iluminar.",
-      tradition: "magia-lunar",
-    },
-    {
-      title: "Astrologia para iniciantes: Sol, Lua e Ascendente",
-      slug: "astrologia-iniciantes-sol-lua-ascendente",
-      kind: "BLOG_ARTICLE" as const,
-      visibility: "PUBLIC" as const,
-      body: "O Big Three (Sol, Lua, Ascendente) forma a base da identidade astrologica. Aprenda a interpretar cada um no seu mapa natal.",
-      tradition: "astrologia",
-    },
+    [
+      "O que é o Tarô Waite-Smith (1909)?",
+      "o-que-e-o-taro-waite-smith-1909",
+      "BLOG_ARTICLE",
+      "PUBLIC",
+      JSON.stringify({
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [
+              {
+                type: "text",
+                text: "O baralho Waite-Smith, publicado em 1909, esta em dominio publico e e uma das referencias mais importantes para leitores de tarot ao redor do mundo.",
+              },
+            ],
+          },
+        ],
+      }),
+      "O baralho Waite-Smith, publicado em 1909, esta em dominio publico e e uma das referencias mais importantes para leitores de tarot ao redor do mundo.",
+    ],
+    [
+      "Fases da Lua e seus significados esotéricos",
+      "fases-da-lua-significados-esotericos",
+      "BLOG_ARTICLE",
+      "PUBLIC",
+      JSON.stringify({
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [
+              {
+                type: "text",
+                text: "Cada fase lunar carrega uma energia distinta para rituais, intencoes e reflexoes. A Lua Nova e tempo de semear; a Lua Cheia, de colher e iluminar.",
+              },
+            ],
+          },
+        ],
+      }),
+      "Cada fase lunar carrega uma energia distinta para rituais, intencoes e reflexoes. A Lua Nova e tempo de semear; a Lua Cheia, de colher e iluminar.",
+    ],
+    [
+      "Astrologia para iniciantes: Sol, Lua e Ascendente",
+      "astrologia-iniciantes-sol-lua-ascendente",
+      "BLOG_ARTICLE",
+      "PUBLIC",
+      JSON.stringify({
+        type: "doc",
+        content: [
+          {
+            type: "paragraph",
+            content: [
+              {
+                type: "text",
+                text: "O Big Three (Sol, Lua, Ascendente) forma a base da identidade astrologica. Aprenda a interpretar cada um no seu mapa natal.",
+              },
+            ],
+          },
+        ],
+      }),
+      "O Big Three (Sol, Lua, Ascendente) forma a base da identidade astrologica. Aprenda a interpretar cada um no seu mapa natal.",
+    ],
   ];
 
-  for (const a of articles) {
-    await db.insert(contents).values({
-      authorId: "00000000-0000-0000-0000-000000000001",
-      kind: a.kind,
-      title: a.title,
-      slug: a.slug,
-      bodyJson: PROSE_MIRROR_DOC(a.body),
-      plainText: a.body,
-      status: "PUBLISHED",
-      visibility: a.visibility,
-      featured: false,
-    });
+  const anonUserId = "00000000-0000-0000-0000-000000000001";
+
+  for (const [title, slug, kind, visibility, bodyJson, plainText] of articles) {
+    await db.query(
+      `INSERT INTO contents (author_id, kind, title, slug, body_json, plain_text, status, visibility, featured)
+       VALUES ($1, $2, $3, $4, $5, $6, 'PUBLISHED', $7, false)
+       ON CONFLICT (slug) DO NOTHING`,
+      [anonUserId, kind, title, slug, bodyJson, plainText, visibility]
+    );
   }
 
   // eslint-disable-next-line no-console
