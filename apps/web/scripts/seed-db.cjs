@@ -1,5 +1,5 @@
 // Seed SQL direto via pg (roda no container do serviço web com DATABASE_URL).
-import { Pool } from "pg";
+const { Pool } = require("pg");
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: false });
 
