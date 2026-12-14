@@ -4,10 +4,8 @@ const { Pool } = require("pg");
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: false });
 
 async function main() {
-  // Extensao pgvector
   await pool.query("CREATE EXTENSION IF NOT EXISTS vector");
 
-  // Tabelas essenciais (se a migracao do preDeployCommand nao rodou)
   await pool.query(`
     CREATE TABLE IF NOT EXISTS taxonomies (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -36,7 +34,6 @@ async function main() {
     );
   `);
 
-  // Taxonomias
   const taxons = [
     ["Astrologia", "tradition", "astrologia"],
     ["Tarô", "tradition", "tarot"],
@@ -57,34 +54,40 @@ async function main() {
     );
   }
 
-  // Artigos (JSON ProseMirror)
   const anonUserId = "00000000-0000-0000-0000-000000000001";
+  const makeDoc = (text) =>
+    JSON.stringify({
+      type: "doc",
+      content: [{ type: "paragraph", content: [{ type: "text", text }] }],
+    });
+
   const articles = [
     [
       "O que é o Tarô Waite-Smith (1909)?",
       "o-que-e-o-taro-waite-smith-1909",
       "BLOG_ARTICLE",
       "PUBLIC",
-      JSON.stringify({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "O baralho Waite-Smith, publicado em 1909, esta em dominio publico e e uma das referencias mais importantes para leitores de tarot ao redor do mundo." }] } }),
-      "O baralho Waite-Smith, publicado em 1909, esta em dominio publico e e uma das referencias mais importantes para leitores de tarot ao redor do mundo.",
+      makeDoc("O baralho Waite-Smith, publicado em 1909, esta em dominio publico."),
+      "O baralho Waite-Smith, publicado em 1909, esta em dominio publico.",
     ],
     [
       "Fases da Lua e seus significados esotéricos",
       "fases-da-lua-significados-esotericos",
       "BLOG_ARTICLE",
       "PUBLIC",
-      JSON.stringify({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Cada fase lunar carrega uma energia distinta para rituais, intencoes e reflexoes. A Lua Nova e tempo de semear; a Lua Cheia, de colher e iluminar." }] } }),
-      "Cada fase lunar carrega uma energia distinta para rituais, intencoes e reflexoes. A Lua Nova e tempo de semear; a Lua Cheia, de colher e iluminar.",
+      makeDoc("Cada fase lunar carrega uma energia distinta para rituais e reflexoes."),
+      "Cada fase lunar carrega uma energia distinta para rituais e reflexoes.",
     ],
     [
       "Astrologia para iniciantes: Sol, Lua e Ascendente",
       "astrologia-iniciantes-sol-lua-ascendente",
       "BLOG_ARTICLE",
       "PUBLIC",
-      JSON.stringify({ type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "O Big Three (Sol, Lua, Ascendente) forma a base da identidade astrologica. Aprenda a interpretar cada um no seu mapa natal." }] } }),
-      "O Big Three (Sol, Lua, Ascendente) forma a base da identidade astrologica. Aprenda a interpretar cada um no seu mapa natal.",
+      makeDoc("O Big Three (Sol, Lua, Ascendente) forma a base da identidade astrologica."),
+      "O Big Three (Sol, Lua, Ascendente) forma a base da identidade astrologica.",
     ],
   ];
+
   for (const [title, slug, kind, visibility, bodyJson, plainText] of articles) {
     await pool.query(
       `INSERT INTO contents (author_id, kind, title, slug, body_json, plain_text, status, visibility, featured)
