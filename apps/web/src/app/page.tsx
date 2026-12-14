@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 
 export default function HomePage() {
-  const moonNameRef = useRef<HTMLSpanElement>(null);
-  const moonMetaRef = useRef<HTMLSpanElement>(null);
+  const moonNameRef = useRef<HTMLDivElement>(null);
+  const moonMetaRef = useRef<HTMLDivElement>(null);
   const phasesRef = useRef<HTMLDivElement>(null);
   const moonPathRef = useRef<SVGPathElement>(null);
 
