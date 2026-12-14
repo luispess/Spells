@@ -128,12 +128,34 @@ export default function HomePage() {
       el.parentElement.querySelector('small')?.textContent = (rev ? 'Invertida: ' : '') + p[3];
       el.classList.add('on');
     }
-    function draw() {
+    async function draw() {
       if (busy) return;
       busy = true;
       const cards = [...document.querySelectorAll('.tc')], was = cards.some(c => c.classList.contains('on'));
       if (was) cards.forEach(c => { c.classList.remove('on'); c.parentElement.querySelector('small')?.textContent = ''; });
       document.getElementById('reading')?.innerHTML = '';
+
+      try {
+        let result;
+        if (mode === 10) result = await trpc.oracle.tarotCelticCross.query({});
+        else if (mode === 3) result = await trpc.oracle.tarotPastPresentFuture.query({});
+        else result = await trpc.oracle.tarotCardOfTheDay.query({});
+
+        const L = mode === 10 ? POS : mode === 3 ? ['Passado', 'Presente', 'Futuro'] : [];
+        document.getElementById('spread')?.className = 'spread' + (mode === 10 ? ' celtic' : '');
+        document.getElementById('spread')?.innerHTML = L.map((l, i) => slotHTML(i, l)).join('');
+        shown = result.cards.map(c => c.card.id);
+        result.cards.forEach((item, i) => {
+          const el = document.querySelector('.tc[data-i="' + i + '"]');
+          if (el) reveal(el, [item.card.id, item.card.name, item.card.meaningUpright, item.card.meaningReversed], item.reversed);
+        });
+        if (mode === 10) document.getElementById('reading')?.innerHTML = result.cards.map((item, i) => `<li><b>${i + 1}. ${POS[i]} · ${item.card.name}${item.reversed ? ' (invertida)' : ''}</b>${POSD[i]}: ${item.card.meaningUpright}</li>`).join('');
+        busy = false;
+        return;
+      } catch (err) {
+        // fallback para cálculo local
+      }
+
       const deck = [...DECK];
       for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
       const picks = cards.map((_, i) => [deck[i], Math.random() < .25]);
@@ -142,7 +164,7 @@ export default function HomePage() {
       cards.forEach((c, i) => setTimeout(() => reveal(c, picks[i][0], picks[i][1]), w + i * step));
       setTimeout(() => { busy = false; if (mode === 10) document.getElementById('reading')?.innerHTML = picks.map(([p, r], i) => `<li><b>${i + 1}. ${POS[i]} · ${p[1]}${r ? ' (invertida)' : ''}</b>${POSD[i]}: ${p[3]}</li>`).join(''); }, w + cards.length * step + 900);
     }
-    document.getElementById('draw')?.addEventListener('click', draw);
+    document.getElementById('draw')?.addEventListener('click', () => { void draw(); });
     document.getElementById('spread')?.addEventListener('click', e => {
       const c = e.target.closest('.tc');
       if (!c || busy || mode === 10) return;
