@@ -1,38 +1,62 @@
 import { notFound } from "next/navigation";
+import { trpc } from "@/lib/trpc";
+import { ProseMirrorRenderer } from "@/components/prose-renderer";
 
-const ARTIGOS: Record<string, { title: string; body: string }> = {
-  "o-que-e-o-taro-waite-smith-1909": {
-    title: "O que é o Tarô Waite-Smith (1909)?",
-    body: "O baralho Waite-Smith, publicado em 1909, está em domínio público e é uma das referências mais importantes para leitores de tarô ao redor do mundo.",
-  },
-  "fases-da-lua-significados-esotericos": {
-    title: "Fases da Lua e seus significados esotéricos",
-    body: "Cada fase lunar carrega uma energia distinta para rituais, intenções e reflexões. A Lua Nova é tempo de semear; a Lua Cheia, de colher e iluminar.",
-  },
-  "astrologia-iniciantes-sol-lua-ascendente": {
-    title: "Astrologia para iniciantes: Sol, Lua e Ascendente",
-    body: "O Big Three (Sol, Lua, Ascendente) forma a base da identidade astrológica. Aprenda a interpretar cada um no seu mapa natal.",
-  },
-};
+export default function BlogArticlePage({ params }: { params: { slug: string } }) {
+  const { data: article, isLoading, error } = trpc.blog.getBySlug.useQuery({
+    slug: params.slug,
+  });
 
-export default function BlogArtigoPage({ params }: { params: { slug: string } }) {
-  const artigo = ARTIGOS[params.slug];
-  if (!artigo) notFound();
+  if (isLoading) {
+    return (
+      <section className="py-20 px-6">
+        <div className="max-w-3xl mx-auto flex justify-center py-10">
+          <div className="flex gap-2">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="w-3 h-3 rounded-full bg-indigo-700 animate-pulse"></div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error || !article) {
+    notFound();
+  }
 
   return (
-    <main className="p-6 max-w-3xl mx-auto">
-      <article>
-        <h1 className="text-3xl font-bold mb-6">{artigo.title}</h1>
-        <div className="prose prose-invert max-w-none text-gray-300">
-          <p>{artigo.body}</p>
-        </div>
-        <p className="mt-6 text-sm text-gray-500">
-          Publicado em {new Date().toLocaleDateString("pt-BR")}.
-        </p>
-        <a href="/blog" className="text-indigo-400 hover:underline">
-          ← Voltar ao blog
-        </a>
-      </article>
-    </main>
+    <section className="py-20 px-6">
+      <div className="max-w-3xl mx-auto">
+        <header className="mb-8">
+          <span className="kicker inline-block mb-3">
+            {article.kind === "BLOG_ARTICLE" ? "Editorial" : "Comunidade"}
+          </span>
+          <h1 className="text-4xl font-serif font-bold text-gold mb-4">
+            {article.title}
+          </h1>
+          <div className="flex items-center gap-3 text-sm text-muted">
+            <span>{new Date(article.createdAt).toLocaleDateString("pt-BR", {
+              day: "2-digit",
+              month: "long",
+              year: "numeric",
+            })}</span>
+            <span>•</span>
+            <span>{article.plainText?.split(" ").length || 0} min de leitura</span>
+          </div>
+        </header>
+
+        <article className="prose-prose mirror text-gray-300 leading-relaxed">
+          <ProseMirrorRenderer doc={article.bodyJson} />
+        </article>
+
+        <footer className="mt-12 pt-6 border-t border-line">
+          <p className="text-sm text-muted">
+            Conteúdo para fins culturais, simbólicos e reflexivos. Não substitui
+            acompanhamento médico, psicológico, jurídico ou financeiro.
+          </p>
+        </footer>
+      </div>
+    </section>
   );
 }
