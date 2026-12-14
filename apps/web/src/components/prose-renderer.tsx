@@ -135,8 +135,9 @@ const NODE_VIEW_MAP: Record<string, (props: PMBlockProps) => JSX.Element> = {
 /** Renderiza um nó genérico (texto, parágrafo, etc.) */
 function renderNode({ node }: { node: PMNode }): JSX.Element {
   // Nó customizado (bloco interativo)
-  if (NODE_VIEW_MAP[node.type]) {
-    return <NODE_VIEW_MAP[node.type] node={node} />;
+  const NodeView = NODE_VIEW_MAP[node.type];
+  if (NodeView) {
+    return <NodeView node={node} />;
   }
 
   switch (node.type) {
