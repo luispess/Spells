@@ -1,0 +1,17 @@
+[build]
+  builder = "nixpacks"
+  buildCommand = "pnpm install --frozen-lockfile && pnpm --filter @spells/web build"
+  preDeployCommand = "pnpm --filter @spells/db drizzle-kit migrate"
+  healthcheckPath = "/api/health"
+  healthcheckTimeout = 120
+  healthcheckInterval = 30
+  healthcheckRetries = 3
+
+[start]
+  command = "pnpm --filter @spells/web start"
+  cwd = "/app/Spells"
+
+[deploy]
+  minReplicas = 1
+  maxReplicas = 3
+  regions = ["us-west1"]

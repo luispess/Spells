@@ -1,0 +1,28 @@
+{
+  "name": "@spells/auth",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Configuração centralizada do Better Auth com drizzleAdapter, nextCookies() e @better-auth/expo.",
+  "main": "./src/index.ts",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "build": "tsup"
+  },
+  "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.4",
+    "tsup": "^8.3.0"
+  },
+  "dependencies": {
+    "@spells/db": "workspace:*",
+    "better-auth": "^1.1.0",
+    "@better-auth/expo": "^1.0.0",
+    "next": "^16.0.0",
+    "zod": "^3.23.8"
+  }
+}

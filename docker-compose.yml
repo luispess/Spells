@@ -1,0 +1,22 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: spells-postgres
+    environment:
+      POSTGRES_USER: spells
+      POSTGRES_PASSWORD: spells
+      POSTGRES_DB: spells
+    ports:
+      - "5432:5432"
+    volumes:
+      - spells_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spells -d spells"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  spells_postgres_data:
