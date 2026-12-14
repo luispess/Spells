@@ -1,18 +1,17 @@
 # Dockerfile multi-stage para o Next.js standalone (Spells web)
 FROM node:20-alpine AS base
 
-# Etapa 1: deps
+# Etapa 1: deps — copia o workspace inteiro para pnpm resolver os pacotes locais
 FROM node:20-alpine AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY . .
 RUN corepack enable && pnpm install --no-frozen-lockfile --ignore-scripts
 
-# Etapa 2: builder
+# Etapa 2: builder — reusa a árvore instalada e faz o build do Next.js
 FROM node:20-alpine AS builder
 WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
+COPY --from=deps /app ./
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN corepack enable && pnpm --filter @spells/web build
 
