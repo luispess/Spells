@@ -13,7 +13,7 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app ./
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN corepack enable && pnpm --filter @spells/web build
+RUN rm -rf .next && corepack enable && pnpm --filter @spells/web build
 
 # Etapa 3: runner
 FROM node:20-alpine AS runner
