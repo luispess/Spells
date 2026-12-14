@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { trpc } from "@/lib/trpc";
 
 const CATS = ["Todos", "Astrologia", "Tarô", "Numerologia", "Magia lunar", "Grimório"];
 const COLOR: Record<string, string> = {
@@ -13,69 +12,28 @@ const COLOR: Record<string, string> = {
 };
 
 const POSTS: any[] = [
-  { tag: "Astrologia", glyph: "☉", title: "Como calcular o Ascendente sem errar o fuso", excerpt: "Por que o fuso histórico de cada cidade muda tudo no seu mapa — e como corrigir isso com precisão de 1900 até hoje.", date: "2026-03-12", min: 8, featured: true },
-  { tag: "Tarô", glyph: "✧", title: "A Cruz Celta, carta por carta", excerpt: "As dez posições da tiragem mais icônica do tarô e o que cada uma pergunta de verdade.", date: "2026-03-04", min: 12 },
-  { tag: "Magia lunar", glyph: "☾", title: "Rituais por fase da lua", excerpt: "Do novilúnio à minguante: quando plantar, quando colher e quando apenas guardar silêncio.", date: "2026-02-26", min: 6 },
-  { tag: "Numerologia", glyph: "Ⅰ", title: "Números mestres: 11, 22 e 33", excerpt: "Quando não reduzir o resultado e por que a tradição trata esses números de outro jeito.", date: "2026-02-19", min: 7 },
-  { tag: "Astrologia", glyph: "☿", title: "Mercúrio retrógrado: o que realmente muda", excerpt: "O fenômeno astronômico, o mito popular e uma leitura simbólica que não depende de medo.", date: "2026-02-11", min: 9 },
-  { tag: "Grimório", glyph: "✶", title: "Como começar um diário de sonhos", excerpt: "Um método simples de registro noturno, do travesseiro ao texto, com o mínimo de disciplina.", date: "2026-02-03", min: 5 },
-  { tag: "Tarô", glyph: "♆", title: "Arcanos menores: os quatro naipes", excerpt: "Paus, copas, espadas e ouros como elementos — e como isso muda a leitura de uma tiragem.", date: "2026-01-27", min: 10 },
-  { tag: "Magia lunar", glyph: "♏", title: "Lua em Escorpião: mergulho e verdade", excerpt: "O trânsito que pede profundidade, o que evitar nesses dois dias e como usar o desconforto.", date: "2026-01-20", min: 6 },
-  { tag: "Astrologia", glyph: "♃", title: "Casas astrológicas: o mapa como cenário", excerpt: "Os doze setores da vida e por que o mesmo planeta significa coisas diferentes em cada casa.", date: "2026-01-13", min: 11 },
-  { tag: "Grimório", glyph: "✦", title: "Privacidade por padrão: o que criptografamos", excerpt: "Quais dados ficam no seu aparelho, quais viajam e o que nunca sai do seu grimório.", date: "2026-01-06", min: 8 },
-  { tag: "Numerologia", glyph: "Ⅱ", title: "Ano pessoal: o ciclo de nove anos", excerpt: "Como calcular o seu ano pessoal e o que esperar de cada etapa do ciclo.", date: "2025-12-28", min: 7 },
-  { tag: "Tarô", glyph: "☉", title: "Carta do dia: um hábito de dois minutos", excerpt: "Uma prática mínima para criar intimidade com o baralho sem transformar tudo em previsão.", date: "2025-12-18", min: 4 },
+  { tag: "Astrologia", glyph: "☉", slug: "como-calcular-o-ascendente-sem-errar-o-fuso", title: "Como calcular o Ascendente sem errar o fuso", excerpt: "Por que o fuso histórico de cada cidade muda tudo no seu mapa — e como corrigir isso com precisão de 1900 até hoje.", date: "2026-03-12", min: 8, featured: true },
+  { tag: "Tarô", glyph: "✧", slug: "a-cruz-celta-carta-por-carta", title: "A Cruz Celta, carta por carta", excerpt: "As dez posições da tiragem mais icônica do tarô e o que cada uma pergunta de verdade.", date: "2026-03-04", min: 12 },
+  { tag: "Magia lunar", glyph: "☾", slug: "rituais-por-fase-da-lua", title: "Rituais por fase da lua", excerpt: "Do novilúnio à minguante: quando plantar, quando colher e quando apenas guardar silêncio.", date: "2026-02-26", min: 6 },
+  { tag: "Numerologia", glyph: "Ⅰ", slug: "numeros-mestres-11-22-33", title: "Números mestres: 11, 22 e 33", excerpt: "Quando não reduzir o resultado e por que a tradição trata esses números de outro jeito.", date: "2026-02-19", min: 7 },
+  { tag: "Astrologia", glyph: "☿", slug: "mercurio-retrógrado-o-que-realmente-muda", title: "Mercúrio retrógrado: o que realmente muda", excerpt: "O fenômeno astronômico, o mito popular e uma leitura simbólica que não depende de medo.", date: "2026-02-11", min: 9 },
+  { tag: "Grimório", glyph: "✶", slug: "como-comecar-um-diario-de-sonhos", title: "Como começar um diário de sonhos", excerpt: "Um método simples de registro noturno, do travesseiro ao texto, com o mínimo de disciplina.", date: "2026-02-03", min: 5 },
+  { tag: "Tarô", glyph: "♆", slug: "arcanos-menores-os-quatro-naipes", title: "Arcanos menores: os quatro naipes", excerpt: "Paus, copas, espadas e ouros como elementos — e como isso muda a leitura de uma tiragem.", date: "2026-01-27", min: 10 },
+  { tag: "Magia lunar", glyph: "♏", slug: "lua-em-escorpiao-mergulho-e-verdade", title: "Lua em Escorpião: mergulho e verdade", excerpt: "O trânsito que pede profundidade, o que evitar nesses dois dias e como usar o desconforto.", date: "2026-01-20", min: 6 },
+  { tag: "Astrologia", glyph: "♃", slug: "casas-astrologicas-o-mapa-como-cenario", title: "Casas astrológicas: o mapa como cenário", excerpt: "Os doze setores da vida e por que o mesmo planeta significa coisas diferentes em cada casa.", date: "2026-01-13", min: 11 },
+  { tag: "Grimório", glyph: "✦", slug: "privacidade-por-padrao-o-que-criptografamos", title: "Privacidade por padrão: o que criptografamos", excerpt: "Quais dados ficam no seu aparelho, quais viajam e o que nunca sai do seu grimório.", date: "2026-01-06", min: 8 },
+  { tag: "Numerologia", glyph: "Ⅱ", slug: "ano-pessoal-o-ciclo-de-nove-anos", title: "Ano pessoal: o ciclo de nove anos", excerpt: "Como calcular o seu ano pessoal e o que esperar de cada etapa do ciclo.", date: "2025-12-28", min: 7 },
+  { tag: "Tarô", glyph: "☉", slug: "carta-do-dia-um-habito-de-dois-minutos", title: "Carta do dia: um hábito de dois minutos", excerpt: "Uma prática mínima para criar intimidade com o baralho sem transformar tudo em previsão.", date: "2025-12-18", min: 4 },
 ];
 
 const fmt = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" });
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export function BlogClient() {
-  const [articles, setArticles] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState({ cat: "Todos", q: "" });
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const result = await trpc.blog.list.query({
-          q: state.q || undefined,
-          tradition: state.cat === "Todos" ? undefined : state.cat,
-          visibility: "PUBLIC",
-          limit: 50,
-        });
-        setArticles(result);
-      } catch (err) {
-        setArticles(POSTS);
-        setError(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-    load();
-  }, [state.cat, state.q]);
-
-  useEffect(() => {
-    const input = inputRef.current;
-    if (!input) return;
-    let timeout: NodeJS.Timeout;
-    const handleInput = () => {
-      clearTimeout(timeout);
-      timeout = setTimeout(() => {
-        setState((prev) => ({ ...prev, q: input.value }));
-      }, 300);
-    };
-    input.addEventListener("input", handleInput);
-    return () => {
-      input.removeEventListener("input", handleInput);
-      clearTimeout(timeout);
-    };
-  }, []);
-
+  // Lua do aside
   useEffect(() => {
     const CYC = 29.53058867;
     const SIGNS = ["Áries","Touro","Gêmeos","Câncer","Leão","Virgem","Libra","Escorpião","Sagitário","Capricórnio","Aquário","Peixes"];
@@ -105,11 +63,11 @@ export function BlogClient() {
     }
   }, []);
 
-  const filtered = articles
+  const filtered = POSTS
     .filter((p: any) => (state.cat === "Todos" || p.tag === state.cat) && (!state.q || (p.title + " " + p.excerpt + " " + p.tag).toLowerCase().includes(state.q.trim().toLowerCase())))
     .sort((a: any, b: any) => b.date.localeCompare(a.date));
 
-  const featured = articles.find((p: any) => p.featured);
+  const featured = POSTS.find((p: any) => p.featured);
 
   return (
     <section className="py-6 px-4">
