@@ -9,11 +9,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/blog",
-        destination: "/blog/index.html",
-      },
-      {
-        source: "/blog/:path*",
-        destination: "/blog/:path*",
+        destination: "/blog.html",
       },
     ];
   },
