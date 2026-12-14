@@ -5,14 +5,6 @@ const nextConfig: NextConfig = {
   eslint: {
     ignoreDuringBuilds: true,
   },
-  async rewrites() {
-    return [
-      {
-        source: "/blog",
-        destination: "/blog.html",
-      },
-    ];
-  },
 };
 
 export default nextConfig;
