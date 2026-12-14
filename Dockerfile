@@ -6,7 +6,7 @@ FROM node:20-alpine AS deps
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
-RUN corepack enable && pnpm install --frozen-lockfile --ignore-scripts
+RUN corepack enable && pnpm install --no-frozen-lockfile --ignore-scripts
 
 # Etapa 2: builder
 FROM node:20-alpine AS builder
