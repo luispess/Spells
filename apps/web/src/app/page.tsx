@@ -161,12 +161,27 @@ export default function HomePage() {
     const NM = { 1: 'Liderança, iniciativa e individualidade.', 2: 'Cooperação, sensibilidade e diplomacia.', 3: 'Expressão, criatividade e comunicação.', 4: 'Estrutura, trabalho e estabilidade.', 5: 'Liberdade, mudança e experiência.', 6: 'Cuidado, família e responsabilidade.', 7: 'Introspecção, análise e espiritualidade.', 8: 'Poder, realização material e autoridade.', 9: 'Conclusão, humanitarismo e compaixão.', 11: 'Intuição elevada e inspiração (número mestre).', 22: 'Construtor de grandes obras (número mestre).', 33: 'Mestre curador e servidor (número mestre).' };
     const red = n => { while (n > 9 && n !== 11 && n !== 22 && n !== 33) n = [...String(n)].reduce((a, d) => a + +d, 0); return n; };
     document.getElementById('bd')?.max = new Date().toISOString().slice(0, 10);
-    document.getElementById('calc')?.addEventListener('click', () => {
+    document.getElementById('calc')?.addEventListener('click', async () => {
       const v = document.getElementById('bd')?.value, err = document.getElementById('err'), res = document.getElementById('res');
       if (!v) { err.textContent = 'Informe sua data de nascimento.'; res.hidden = true; return; }
       const [y, m, d] = v.split('-').map(Number);
       if (y < 1900 || new Date(v) > new Date()) { err.textContent = 'Use uma data entre 1900 e hoje.'; res.hidden = true; return; }
       err.textContent = '';
+
+      // Tenta a API tRPC primeiro
+      try {
+        const result = await trpc.oracle.numerology.query({ fullName: "Usuário", birthDate: v + "T00:00:00Z" });
+        document.getElementById('num')?.textContent = result.lifePath;
+        document.getElementById('txt')?.textContent = NM[result.lifePath] || "Caminho de vida calculado pelo servidor.";
+        res.hidden = false;
+        const fg = document.getElementById('fg');
+        fg.style.transition = 'none'; fg.style.strokeDashoffset = 339.3; fg.getBoundingClientRect(); fg.style.transition = ''; fg.style.strokeDashoffset = 339.3 * (1 - result.lifePath / 33);
+        return;
+      } catch (err) {
+        // Fallback para cálculo local
+      }
+
+      // Cálculo local (fallback)
       const n = red(red(d) + red(m) + red(y));
       document.getElementById('num')?.textContent = n;
       document.getElementById('txt')?.textContent = NM[n];
