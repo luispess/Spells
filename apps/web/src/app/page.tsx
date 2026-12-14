@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { trpc } from "@/lib/trpc";
 
 export default function HomePage() {
   const moonNameRef = useRef<HTMLDivElement>(null);
   const moonMetaRef = useRef<HTMLDivElement>(null);
   const phasesRef = useRef<HTMLDivElement>(null);
   const moonPathRef = useRef<SVGPathElement>(null);
+  const [mapaApi, setMapaApi] = useState<{ ok: boolean; error?: string } | null>(null);
 
   useEffect(() => {
     const nav = document.getElementById("nav");
@@ -247,6 +249,25 @@ export default function HomePage() {
       if (!(Math.abs(lat) <= 66) || !(Math.abs(lon) <= 180)) { e.textContent = 'Informe latitude (até 66°) e longitude válidas.'; return; }
       let ms; try { ms = localToUTC(y, m, d, h, mi, tz); } catch (_) { e.textContent = 'Fuso inválido. Use o formato America/Sao_Paulo.'; return; }
       e.textContent = '';
+
+      setMapaApi({ ok: false });
+      try {
+        const result = await trpc.oracle.natalChart.query({
+          fullName: "Usuário",
+          dateOfBirth: v + "T00:00:00Z",
+          timeOfBirth: t,
+          city: lat.toString() + "," + lon.toString(),
+          country: "Brasil",
+        });
+        setMapaApi({ ok: true });
+        if (result && result.chart && result.chart.planetPositions) {
+          renderMapaFromApi(result.chart, result.geocoding, result.timezone);
+          return;
+        }
+      } catch (err) {
+        setMapaApi({ ok: false, error: String(err) });
+      }
+
       const sun = sunLon(ms), moon = moonLon(ms), asc = ascendant(ms, lat, lon);
       const B = [['☉','Sol','Sua essência',sun,0,'#e8b95c'],['☽','Lua','Suas emoções',moon,0,'#c4b5fd'],['↑','Ascendente','Como você chega ao mundo',asc,0,'#e8b95c']];
       PL.forEach(q => B.push([q[0] + V, q[1], q[2], planetLon(q[3], ms), retro(q[3], ms), '#e9ddff']));
@@ -260,6 +281,22 @@ export default function HomePage() {
       document.getElementById('mAsp')?.hidden = false;
       document.getElementById('mHouseL')?.innerHTML = HT.map((t, k) => { const inn = B.filter((b, i) => i !== 2 && hs(b[3]) === k + 1).map(b => b[0]).join(' '); return `<li><span>Casa ${k + 1}<small>${t}${inn ? ' · ' + inn : ''}</small></span><b>${fmt(CU[k])}</b></li>`; }).join('');
       document.getElementById('mHouses')?.hidden = false;
+
+      function renderMapaFromApi(chart: any, geo: any, tz: any) {
+        const B = [['☉','Sol','Sua essência',chart.sunSign,0,'#e8b95c'],['☽','Lua','Suas emoções',chart.moonSign,0,'#c4b5fd'],['↑','Ascendente','Como você chega ao mundo',chart.ascendantSign,0,'#e8b95c']];
+        (chart.planetPositions || []).forEach((p: any) => {
+          const g = p.planet === 'Sun' ? '☉' : p.planet === 'Moon' ? '☽' : p.planet === 'Mercury' ? '☿' : p.planet === 'Venus' ? '♀' : p.planet === 'Mars' ? '♂' : p.planet === 'Jupiter' ? '♃' : p.planet === 'Saturn' ? '♄' : p.planet === 'Uranus' ? '♅' : p.planet === 'Neptune' ? '♆' : p.planet === 'Pluto' ? '♇' : '✦';
+          B.push([g, p.sign, '', p.longitude, p.retrograde, '#e9ddff']);
+        });
+        document.getElementById('mWheel')?.innerHTML = wheel(chart.ascendantSign ? 0 : undefined, B.filter(b => b[1] !== 'Ascendente').map(b => [b[3], b[0], b[5]]), [], [], undefined);
+        document.getElementById('mList')?.hidden = false;
+        document.getElementById('mList')?.innerHTML = B.map(([g, n, r, l]) => `<li><span>${g} ${n}<small>${r}</small></span><b>${fmt(l)}</b></li>`).join('');
+        document.getElementById('mAspL')?.innerHTML = '<li><span>Aspectos via servidor.</span></li>';
+        document.getElementById('mAsp')?.hidden = false;
+        document.getElementById('mHouseL')?.innerHTML = '<li><span>Casas via servidor.</span></li>';
+        document.getElementById('mHouses')?.hidden = false;
+        document.getElementById('mErr')?.textContent = 'Mapa calculado via servidor (tRPC). ' + (geo ? geo.city + ', ' + geo.country : '') + ' · Fuso: ' + (tz?.timezone || 'desconhecido');
+      }
 
       /* sinastria */
       function bodiesAt(ms, lat, lon) {
